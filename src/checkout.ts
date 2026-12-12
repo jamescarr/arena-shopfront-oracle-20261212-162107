@@ -17,9 +17,12 @@ export async function checkout(s: Services, cartId: string, customerId: string):
     const priced = totals(lines, coupon);
     const wanted = lines.map(({ productId, quantity }) => ({ productId, quantity }));
     if (!s.inventory.has(wanted)) throw new HttpError(409, "insufficient_stock");
-    const paid = await s.payments.charge(customerId, priced.totalCents);
-    if (!paid) throw new HttpError(402, "payment_declined");
     s.inventory.take(wanted);
+    const paid = await s.payments.charge(customerId, priced.totalCents);
+    if (!paid) {
+      for (const line of wanted) s.inventory.add(line.productId, line.quantity);
+      throw new HttpError(402, "payment_declined");
+    }
     const order = s.orders.place({ customerId, couponCode: cart.couponCode, lines, totals: priced });
     s.carts.remove(cart.id);
     return order;
