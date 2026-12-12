@@ -3,6 +3,7 @@ import { checkout } from "../checkout.ts";
 import { HttpError, type Router, json } from "../http.ts";
 import { totals } from "../pricing.ts";
 import type { Services } from "../services.ts";
+import { isCount } from "../validate.ts";
 import { orderView } from "../views.ts";
 
 export function mountCarts(router: Router, s: Services): void {
@@ -25,7 +26,7 @@ export function mountCarts(router: Router, s: Services): void {
   router.add("PUT", "/carts/:id/lines/:productId", async ({ param, body }) => {
     const cart = find(param("id"));
     const { quantity } = await body();
-    if (typeof quantity !== "number") throw new HttpError(400, "invalid_quantity");
+    if (!isCount(quantity)) throw new HttpError(400, "invalid_quantity");
     const productId = param("productId");
     const product = s.catalog.get(productId);
     if (quantity > 0 && (!product || !product.visible)) throw new HttpError(404, "product_not_found");

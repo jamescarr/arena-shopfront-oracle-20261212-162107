@@ -32,8 +32,12 @@ export class Carts {
     this.byId.delete(id);
   }
 
-  /** Set the quantity of one product. */
+  /** Set the quantity of one product; 0 takes the line out of the cart. */
   setQuantity(cart: Cart, productId: string, quantity: number): void {
+    if (quantity === 0) {
+      cart.lines = cart.lines.filter((line) => line.productId !== productId);
+      return;
+    }
     const line = cart.lines.find((l) => l.productId === productId);
     if (line) line.quantity = quantity;
     else cart.lines.push({ productId, quantity });
