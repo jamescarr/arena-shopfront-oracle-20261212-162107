@@ -3,8 +3,11 @@ import type { Services } from "./services.ts";
 
 /** The JSON shape of an order. */
 export function orderView(s: Services, order: Order) {
+  const returns = s.orders.returnsOf(order.id);
   return {
     id: order.id,
+    returns,
+    refundedCents: returns.reduce((sum, r) => sum + r.refundCents, 0),
     customerId: order.customerId,
     status: order.status,
     couponCode: order.couponCode,

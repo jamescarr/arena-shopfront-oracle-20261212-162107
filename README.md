@@ -21,7 +21,7 @@ contract.
 - Errors are `{ "error": "<code>" }` with status 400 (bad input), 402 (payment declined), 404
   (not found) or 409 (conflicts with current state). An unknown route is `404 not_found`.
 - Money is an integer number of cents. There are no fractional cents anywhere.
-- Product ids look like `p1`, carts `c1`, orders `o1`.
+- Product ids look like `p1`, carts `c1`, orders `o1`, returns `r1`.
 
 ## Pricing rules
 
@@ -113,3 +113,21 @@ An order is `{ id, customerId, status, couponCode, lines, ...totals }` with `sta
   empty `items`.
 - Cancelling puts every unit of the order back in stock, exactly once. Cancelling again is
   `409 already_cancelled` and changes nothing. A cancelled order keeps its lines.
+
+### Returns
+
+`POST /orders/:id/returns` with `{ lines: [{ productId, quantity }] }` returns units from a placed
+order. It answers `201 { id, orderId, refundCents, lines }`, puts the returned units back in stock,
+and adds the return to the order: `GET /orders/:id` and the order list then carry `returns` (every
+return, oldest first) and `refundedCents` (the sum of their refunds; both are `[]` and 0 for an
+order without returns).
+
+- A return line refunds `quantity / purchased` of what the customer paid for that line, rounded to
+  the nearest cent. What they paid for a line is its share of the order total: line total divided
+  by subtotal, times the order total. The discount and the tax are therefore shared in proportion.
+  Several partial returns of one line add up to the refund for returning the line at once.
+- Returning more units of a product than were bought, counting earlier returns, or a product that
+  is not on the order, is `409 return_exceeds_purchased`. Nothing is recorded or restocked.
+- Returning from a cancelled order is `409 order_cancelled`.
+- `400 invalid_return` for an empty or malformed `lines`, `404 order_not_found`.
+

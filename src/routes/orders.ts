@@ -1,5 +1,7 @@
 import { HttpError, type Router, json } from "../http.ts";
+import { type ReturnLine, processReturn } from "../returns.ts";
 import type { Services } from "../services.ts";
+import { isCount } from "../validate.ts";
 import { orderView } from "../views.ts";
 
 const MAX_PAGE_SIZE = 100;
@@ -31,5 +33,17 @@ export function mountOrders(router: Router, s: Services): void {
     const order = s.orders.cancel(param("id"));
     if (!order) throw new HttpError(404, "order_not_found");
     return json(200, orderView(s, order));
+  });
+
+  router.add("POST", "/orders/:id/returns", async ({ param, body }) => {
+    const order = s.orders.get(param("id"));
+    if (!order) throw new HttpError(404, "order_not_found");
+    const { lines } = await body();
+    const valid =
+      Array.isArray(lines) &&
+      lines.length > 0 &&
+      lines.every((l) => typeof l?.productId === "string" && isCount(l.quantity) && l.quantity > 0);
+    if (!valid) throw new HttpError(400, "invalid_return");
+    return json(201, processReturn(s, order, lines as ReturnLine[]));
   });
 }

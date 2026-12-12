@@ -1,6 +1,7 @@
 import { HttpError } from "./http.ts";
 import type { Inventory } from "./inventory.ts";
 import type { PricedLine, Totals } from "./pricing.ts";
+import type { OrderReturn, ReturnLine } from "./returns.ts";
 
 export type OrderStatus = "placed" | "cancelled";
 
@@ -29,7 +30,9 @@ export interface PlaceInput {
 export class Orders {
   private readonly byId = new Map<string, Order>();
   private readonly inventory: Inventory;
+  private readonly returnsByOrder = new Map<string, OrderReturn[]>();
   private nextId = 1;
+  private nextReturnId = 1;
 
   constructor(inventory: Inventory) {
     this.inventory = inventory;
@@ -69,5 +72,16 @@ export class Orders {
     order.status = "cancelled";
     for (const line of order.lines) this.inventory.add(line.productId, line.quantity);
     return order;
+  }
+
+  returnsOf(orderId: string): OrderReturn[] {
+    return this.returnsByOrder.get(orderId) ?? [];
+  }
+
+  /** Record a return that has already been validated and restocked. */
+  addReturn(orderId: string, refundCents: number, lines: ReturnLine[]): OrderReturn {
+    const record: OrderReturn = { id: `r${this.nextReturnId++}`, orderId, refundCents, lines };
+    this.returnsByOrder.set(orderId, [...this.returnsOf(orderId), record]);
+    return record;
   }
 }
