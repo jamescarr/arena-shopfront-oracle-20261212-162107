@@ -45,11 +45,12 @@ export class Carts {
   }
 }
 
-/** The cart's lines priced from the live catalog. */
+/** The cart's lines priced from the live catalog; products that no longer exist are left out. */
 export function priceCart(cart: Cart, catalog: Catalog): PricedLine[] {
   const priced: PricedLine[] = [];
   for (const line of cart.lines) {
-    const product = catalog.get(line.productId)!;
+    const product = catalog.get(line.productId);
+    if (!product) continue;
     priced.push({
       productId: line.productId,
       name: product.name,
