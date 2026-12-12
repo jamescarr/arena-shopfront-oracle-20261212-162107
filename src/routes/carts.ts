@@ -38,6 +38,9 @@ export function mountCarts(router: Router, s: Services): void {
     const { code } = await body();
     const coupon = typeof code === "string" ? s.coupons.get(code) : undefined;
     if (!coupon) throw new HttpError(404, "coupon_not_found");
+    if (totals(priceCart(cart, s.catalog), null).subtotalCents < coupon.minSpendCents) {
+      throw new HttpError(409, "coupon_min_spend");
+    }
     s.carts.applyCoupon(cart, coupon.code);
     return json(200, view(cart));
   });
