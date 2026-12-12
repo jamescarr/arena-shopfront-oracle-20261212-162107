@@ -19,9 +19,10 @@ export class Catalog {
     return this.products.get(id);
   }
 
-  /** Products in creation order whose name starts with `search`. */
+  /** Products in creation order whose name matches `search`. */
   list(search = ""): Product[] {
-    return [...this.products.values()].filter((p) => p.name.startsWith(search));
+    const needle = search.trim().toLowerCase();
+    return [...this.products.values()].filter((p) => p.visible && p.name.toLowerCase().includes(needle));
   }
 
   setPrice(id: string, priceCents: number): Product | undefined {
