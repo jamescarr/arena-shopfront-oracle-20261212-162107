@@ -5,7 +5,11 @@ export function taxOn(amountCents: number): number {
   return Math.round((amountCents * TAX_PERCENT) / 100);
 }
 
-/** An amount in dollars for display. */
+/** US style display: `$1,234.50`. */
 export function formatCents(cents: number): string {
-  return `$${cents / 100}`;
+  const sign = cents < 0 ? "-" : "";
+  const abs = Math.abs(cents);
+  const dollars = Math.floor(abs / 100).toLocaleString("en-US");
+  const rest = String(abs % 100).padStart(2, "0");
+  return `${sign}$${dollars}.${rest}`;
 }
