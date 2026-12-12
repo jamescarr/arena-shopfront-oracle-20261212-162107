@@ -3,6 +3,7 @@ import { mountCarts } from "./routes/carts.ts";
 import { mountCatalog } from "./routes/catalog.ts";
 import { mountCoupons } from "./routes/coupons.ts";
 import { mountOrders } from "./routes/orders.ts";
+import { mountReports } from "./routes/reports.ts";
 import { createServices } from "./services.ts";
 
 export interface App {
@@ -17,5 +18,6 @@ export function createApp(): App {
   mountCoupons(router, services);
   mountCarts(router, services);
   mountOrders(router, services);
+  mountReports(router, services);
   return { fetch: (req) => router.handle(req) };
 }

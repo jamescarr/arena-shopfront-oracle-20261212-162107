@@ -63,6 +63,12 @@ every visible product.
 Deleting a product does not touch orders already placed: they keep the names, prices and totals
 they had when they were placed. A cart that still holds a deleted product ignores that line.
 
+## Reports
+
+`GET /reports/low-stock?threshold=N` answers `200 { items: [{ productId, name, stock }] }` with
+every visible product whose stock is at most `N` (default 5), sorted by stock ascending and then by
+name. A `threshold` that is not a whole number of 0 or more is `400 invalid_threshold`.
+
 ## Coupons
 
 | Request | Success | Errors |
