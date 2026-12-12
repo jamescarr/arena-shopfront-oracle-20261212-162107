@@ -34,7 +34,7 @@ export function mountCatalog(router: Router, s: Services): void {
 
   router.add("GET", "/products/:id", ({ param }) => {
     const product = s.catalog.get(param("id"));
-    if (!product) throw new HttpError(404, "product_not_found");
+    if (!product || !product.visible) throw new HttpError(404, "product_not_found");
     return json(200, view(product));
   });
 
