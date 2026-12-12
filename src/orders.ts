@@ -66,6 +66,7 @@ export class Orders {
   cancel(id: string): Order | undefined {
     const order = this.byId.get(id);
     if (!order) return undefined;
+    if (order.status === "cancelled") throw new HttpError(409, "already_cancelled");
     order.status = "cancelled";
     for (const line of order.lines) this.inventory.add(line.productId, line.quantity);
     return order;
