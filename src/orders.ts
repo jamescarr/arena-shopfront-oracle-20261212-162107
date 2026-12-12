@@ -4,18 +4,12 @@ import type { PricedLine, Totals } from "./pricing.ts";
 
 export type OrderStatus = "placed" | "cancelled";
 
-export interface StoredLine {
-  productId: string;
-  quantity: number;
-  lineTotalCents: number;
-}
-
 export interface Order {
   id: string;
   customerId: string;
   status: OrderStatus;
   couponCode: string | null;
-  lines: StoredLine[];
+  lines: PricedLine[];
   totals: Totals;
 }
 
@@ -35,14 +29,14 @@ export class Orders {
     this.inventory = inventory;
   }
 
-  /** Record a paid order. */
+  /** Record a paid order. Lines are copied as they were priced at checkout. */
   place(input: PlaceInput): Order {
     const order: Order = {
       id: `o${this.nextId++}`,
       status: "placed",
       customerId: input.customerId,
       couponCode: input.couponCode,
-      lines: input.lines.map(({ productId, quantity, lineTotalCents }) => ({ productId, quantity, lineTotalCents })),
+      lines: input.lines,
       totals: input.totals,
     };
     this.byId.set(order.id, order);
