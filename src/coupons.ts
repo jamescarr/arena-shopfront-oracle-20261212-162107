@@ -22,7 +22,8 @@ export class Coupons {
   }
 }
 
-/** Discount in cents for `baseCents`. */
+/** Discount in cents for `baseCents`, never more than the base itself. */
 export function discountFor(coupon: Coupon, baseCents: number): number {
-  return coupon.kind === "percent" ? Math.round((baseCents * coupon.value) / 100) : coupon.value;
+  const raw = coupon.kind === "percent" ? Math.round((baseCents * coupon.value) / 100) : coupon.value;
+  return Math.min(raw, baseCents);
 }

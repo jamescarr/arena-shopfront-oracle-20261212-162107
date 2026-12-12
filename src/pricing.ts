@@ -17,12 +17,11 @@ export interface Totals {
   totalFormatted: string;
 }
 
-/** Subtotal, discount, tax and total for a set of priced lines. */
+/** Discount comes off the subtotal, then tax is charged on what is left. */
 export function totals(lines: PricedLine[], coupon: Coupon | null): Totals {
   const subtotalCents = lines.reduce((sum, line) => sum + line.lineTotalCents, 0);
-  const grossCents = subtotalCents + taxOn(subtotalCents);
-  const discountCents = coupon ? discountFor(coupon, grossCents) : 0;
+  const discountCents = coupon ? discountFor(coupon, subtotalCents) : 0;
   const taxCents = taxOn(subtotalCents - discountCents);
-  const totalCents = subtotalCents - discountCents + taxCents;
+  const totalCents = Math.max(0, subtotalCents - discountCents + taxCents);
   return { subtotalCents, discountCents, taxCents, totalCents, totalFormatted: formatCents(totalCents) };
 }
